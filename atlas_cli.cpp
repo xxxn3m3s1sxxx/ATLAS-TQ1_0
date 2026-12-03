@@ -152,6 +152,9 @@ typedef int   (*PFN_atlas_tokenizer_preencode)(void* model,
 typedef int   (*PFN_atlas_tokenizer_merge)(void* model, int* ids, int* n_ids);
 typedef int   (*PFN_atlas_tokenizer_decode)(void* model,
     const int* ids, int n_ids, char* out_text, int max_out);
+typedef void (*atlas_logit_processor_cb)(float* logits, int vocab_size, void* user_data);
+typedef void (*atlas_token_notify_cb)(int token_id, void* user_data);
+
 typedef int   (*PFN_atlas_generate)(void* model,
     const int* input_ids, int n_input,
     int max_seq_len, int max_new_tokens,
@@ -159,7 +162,9 @@ typedef int   (*PFN_atlas_generate)(void* model,
     float repetition_penalty,
     int min_new_tokens,
     int cache_offset,
-    int* output_ids);
+    int* output_ids,
+    atlas_logit_processor_cb logit_cb, void* logit_cb_data,
+    atlas_token_notify_cb token_notify_cb, void* token_notify_data);
 typedef void  (*PFN_atlas_quantize_ffn_to_i4)(void* model);
 typedef int   (*PFN_atlas_has_binary_tokenizer)(void* model);
 
@@ -514,7 +519,8 @@ static std::string generate(void* model, const std::vector<int>& input_ids,
         cfg.rep_penalty,
         cfg.min_new_tokens,
         cache_offset,
-        output_ids.data());
+        output_ids.data(),
+        NULL, NULL, NULL, NULL);
 
     if (n_gen < 0) {
         fprintf(stderr, ANSI_RED "[Error]" ANSI_RESET " Generation failed\n");
