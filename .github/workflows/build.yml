@@ -131,17 +131,19 @@ jobs:
       - name: Coverage (Linux)
         if: runner.os == 'Linux'
         run: |
-          GCOV_TOOL="gcov"
-          if command -v llvm-cov-19 &>/dev/null; then
-            GCOV_TOOL="llvm-cov-19 gcov"
-          elif command -v llvm-cov-18 &>/dev/null; then
-            GCOV_TOOL="llvm-cov-18 gcov"
+          # Use llvm-cov from the exact same LLVM toolchain as clang++ so the
+          # .gcno/.gcda format version matches (GNU gcov fails with version mismatch).
+          CLANG_DIR="$(dirname "$(readlink -f "$(command -v clang++)")")"
+          if [ -x "$CLANG_DIR/llvm-cov" ]; then
+            GCOV_TOOL="$CLANG_DIR/llvm-cov gcov"
           elif command -v llvm-cov &>/dev/null; then
             GCOV_TOOL="llvm-cov gcov"
           else
-            apt-get install -y -qq llvm 2>/dev/null && GCOV_TOOL="llvm-cov gcov"
+            echo "ERROR: llvm-cov not found next to clang++ in $CLANG_DIR" >&2
+            exit 1
           fi
           echo "Using GCOV tool: $GCOV_TOOL"
+          $GCOV_TOOL --version
           clang++ -fopenmp -O0 -g -mavx2 -mfma -mf16c -ffast-math -std=c++17 -fPIC -shared -o libatlas_cov.so atlas_api.cpp atlas_vnni.cpp -lgomp --coverage
           cp libatlas_cov.so libatlas.so
           python -m pytest tests/test_fixtures.py tests/test_mock_model.py tests/test_omp_stress.py tests/test_e2e_pipeline.py -q --no-header
@@ -165,7 +167,8 @@ jobs:
         shell: pwsh
         run: |
           $llvmDir = "C:\Program Files\LLVM"
-          if (-not (Test-Path $llvmDir)) { throw "LLVM not found" }
+          if (-not (Test-Path "$llvmDir\bin\llvm-cov.exe")) { throw "llvm-cov.exe not found in $llvmDir\bin" }
+          $env:PATH = "$llvmDir\bin;$env:PATH"
           Remove-Item -Force -Path *.gcda, *.gcno -ErrorAction SilentlyContinue
           clang++ -fopenmp -O0 -g -mavx2 -mfma -mf16c -ffast-math -std=c++17 -shared -o atlas_cov.dll atlas_api.cpp atlas_vnni.cpp "$llvmDir\lib\libomp.lib" --coverage
           Copy-Item "$llvmDir\bin\*.dll" -Destination . -Force -ErrorAction SilentlyContinue

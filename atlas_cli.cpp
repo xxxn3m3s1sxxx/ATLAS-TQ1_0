@@ -5,6 +5,12 @@
 // Build: compile.bat builds both atlas.dll and atlas.exe
 // Runtime: atlas.exe loads atlas.dll via LoadLibrary (no import lib needed)
 
+// MSVC STL >= 14.52 (VS 18) rejects Clang < 22 with STL1000 unless opted out.
+// The sources are ABI-compatible with the STL headers shipped with Clang/MSVC.
+#if defined(_MSC_VER) && !defined(_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH)
+#define _ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
+#endif
+
 #ifdef _WIN32
   #define WIN32_LEAN_AND_MEAN
   #include <windows.h>
