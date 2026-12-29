@@ -17,7 +17,7 @@ int atlas_vnni_available(void) { return 1; }
 // ─── Ternary block dot product via VNNI ──────────────────────────────────
 // Used by the ternary matmul path (ttype=1) when AVX-512 VNNI is available.
 // Both operands are signed int8. Uses _mm512_dpbssd_epi32.
-__attribute__((target("avx10.2")))
+__attribute__((target("avx512f,avx512bw,avx512vnni,avxvnniint8")))
 int atlas_matmul_block_vnni(const int8_t* act, const int8_t* row, int blk_end, int blk_start) {
     __m512i acc_v = _mm512_setzero_si512();
     int j = blk_start;
@@ -48,7 +48,7 @@ int atlas_matmul_block_vnni(const int8_t* act, const int8_t* row, int blk_end, i
 // Processes 64 elements per iteration: nibble-unpack (256-bit) + VNNI (512-bit).
 // Activations are uint8, weights are int4 packed 2/byte, sign-extended to int8.
 // Uses _mm512_dpbusd_epi32 (uint8 × int8 → int32 dot product, VNNI).
-__attribute__((target("avx10.2")))
+__attribute__((target("avx512f,avx512bw,avx512vnni,avxvnniint8")))
 void atlas_matmul_i4_vnni(int rows, int cols,
                           const uint8_t* __restrict__ packed_weights,
                           const uint8_t* __restrict__ act_u8,
