@@ -1,5 +1,11 @@
 // atlas_api.cpp — C-exported DLL for TQ1.0 inference acceleration
 // atlas_ffi.h is the pure C API contract for FFI consumers (standalone reference)
+// MSVC STL >= 14.52 (VS 18) rejects Clang < 22 with STL1000 unless opted out.
+// The sources are ABI-compatible with the STL headers shipped with Clang/MSVC.
+#if defined(_MSC_VER) && !defined(_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH)
+#define _ALLOW_COMPILER_AND_STL_VERSION_MISMATCH
+#endif
+
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
