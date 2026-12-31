@@ -6,14 +6,13 @@ CPU inference engine for 1.58-bit ternary-quantized LLMs.
 Born from the question: *"How far can CPU-only + ternary go?"*
 Answer: **~3 tok/s for 7B on DDR4. Not enough for interactive use.**
 
-TQ1.0 remains the only production-grade format for ternary 1.58-bit quantization —
-5 trits per byte, Base-3 encoded. The format and the packer (which auto-detects
-29 architectures) are the real artifact, not the engine itself.
+TQ1.0 packs ternary 1.58-bit weights as 5 trits per byte, Base-3 encoded.
+The format and the packer (auto-detects 18 HF `model_type` values via `ARCH_REGISTRY` in `atlas_packer_mappings.py`) are the core artifacts.
 
 ## Features
 
-- **TQ1.0 Packer** (`pack_to_atlas.py`): HuggingFace safetensors → TQ1.0 (auto-detect)
-- **5 matmul modes**: int8 (AVX2), int4 (nibble-unpack, ~26% faster on 7B), f32 bypass,
+- **TQ1.0 Packer** (`pack_to_atlas.py`): HuggingFace safetensors -> TQ1.0 (auto-detect via `atlas_packer_mappings.py`)
+- **5 matmul modes**: int8 (AVX2), int4 (nibble-unpack), f32 bypass,
   ternary (vpsignb), TQ1-packed (chunked decode + SIMD)
 - **C API**: `atlas_load`, `atlas_generate`, `atlas_free`
 - **C++ CLI**: `atlas_cli.cpp`
