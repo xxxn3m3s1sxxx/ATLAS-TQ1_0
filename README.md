@@ -7,7 +7,7 @@ Born from the question: *"How far can CPU-only + ternary go?"*
 Answer: **~3 tok/s for 7B on DDR4. Not enough for interactive use.**
 
 TQ1.0 packs ternary 1.58-bit weights as 5 trits per byte, Base-3 encoded.
-The format and the packer (auto-detects 18 HF `model_type` values across 9 architecture mappings in `atlas_packer_mappings.py`) are the core artifacts.
+The format and the packer (auto-detects 18 HF `model_type` values via `ARCH_REGISTRY` in `atlas_packer_mappings.py`) are the core artifacts.
 
 ## Features
 
