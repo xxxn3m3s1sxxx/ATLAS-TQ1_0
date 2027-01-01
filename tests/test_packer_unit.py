@@ -149,3 +149,45 @@ def test_pack_to_atlas_importable_without_torch_in_subprocess():
     proc = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, env=env, cwd=str(REPO_ROOT))
     assert proc.returncode == 0, proc.stderr + proc.stdout
     assert proc.stdout.strip().splitlines()[-1] == "False"
+
+
+def test_quantize_tq1_block_scaled_rejects_invalid_block_size():
+    from pack_to_atlas import quantize_tq1_block_scaled
+
+    x = np.array([[0.1, -0.2, 0.3, -0.4]], dtype=np.float16)
+    with pytest.raises(ValueError, match="block_size must be a positive integer >= 1"):
+        quantize_tq1_block_scaled(x, block_size=0)
+    with pytest.raises(ValueError, match="block_size must be a positive integer >= 1"):
+        quantize_tq1_block_scaled(x, block_size=-1)
+
+
+def test_quantize_tq1_absmean_rejects_invalid_block_size():
+    from pack_to_atlas import quantize_tq1_absmean
+
+    x = np.array([[0.1, -0.2, 0.3, -0.4]], dtype=np.float16)
+    with pytest.raises(ValueError, match="block_size must be a positive integer >= 1"):
+        quantize_tq1_absmean(x, block_size=0)
+    with pytest.raises(ValueError, match="block_size must be a positive integer >= 1"):
+        quantize_tq1_absmean(x, block_size=-1)
+
+
+def test_quantize_tq1_from_u8_packed_rejects_invalid_block_size():
+    from pack_to_atlas import quantize_tq1_from_u8_packed
+
+    tensor_u8 = np.zeros((1, 8), dtype=np.uint8)
+    with pytest.raises(ValueError, match="block_size must be a positive integer >= 1"):
+        quantize_tq1_from_u8_packed(tensor_u8, gamma=1.0, out_dim=4, block_size=0)
+    with pytest.raises(ValueError, match="block_size must be a positive integer >= 1"):
+        quantize_tq1_from_u8_packed(tensor_u8, gamma=1.0, out_dim=4, block_size=-1)
+
+
+def test_quantize_tq1_block_scaled_accepts_positive_block_size():
+    from pack_to_atlas import quantize_tq1_block_scaled
+
+    x = np.array([[0.1, -0.2, 0.3, -0.4]], dtype=np.float16)
+    data, packed_per_row, n_blocks, block_size, nrows = quantize_tq1_block_scaled(x, block_size=1)
+    assert n_blocks == 4
+    assert block_size == 1
+    assert nrows == 1
+    assert packed_per_row == 1
+    assert isinstance(data, (bytes, bytearray))
