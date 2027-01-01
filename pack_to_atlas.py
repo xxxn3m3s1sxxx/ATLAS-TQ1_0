@@ -392,7 +392,11 @@ def quantize_tq1_absmean(weights_fp16, gamma=None, block_size=128):
     if gamma is None:
         gamma_val = float(np.abs(w).mean())
     else:
+        if isinstance(gamma, bool) or not isinstance(gamma, (int, float, np.integer, np.floating)):
+            raise ValueError(f"gamma must be a finite number > 0, got {gamma!r}")
         gamma_val = float(gamma)
+        if not np.isfinite(gamma_val) or gamma_val <= 0:
+            raise ValueError(f"gamma must be a finite number > 0, got {gamma!r}")
     if gamma_val < 1e-10:
         gamma_val = 1.0
 
