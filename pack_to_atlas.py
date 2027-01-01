@@ -345,12 +345,19 @@ def quantize_tq1_repack(tensor_uint8, scale_val=1.0, sub_row_bit_invert=False, p
     return data, packed_per_row, nrows
 
 
+def _validate_block_size(block_size):
+    """Validate block_size is a positive integer (bool is not accepted)."""
+    if isinstance(block_size, bool) or not isinstance(block_size, int) or block_size < 1:
+        raise ValueError(f"block_size must be a positive integer >= 1, got {block_size!r}")
+
+
 def quantize_tq1_block_scaled(weights_fp16, block_size=128):
     """Per-block ternary quantization → ttype=5.
 
     Per-row block scales (max(abs) per block), stored as fp16.
     Returns (data_bytes, packed_per_row, n_blocks, row_dim).
     """
+    _validate_block_size(block_size)
     w = weights_fp16.astype(np.float32)
     nrows, ncols = w.shape
     n_blocks = (ncols + block_size - 1) // block_size
@@ -377,6 +384,7 @@ def quantize_tq1_absmean(weights_fp16, gamma=None, block_size=128):
     All blocks share the same gamma = mean(abs(W)).
     Returns (data_bytes, packed_per_row, n_blocks, row_dim).
     """
+    _validate_block_size(block_size)
     w = weights_fp16.astype(np.float32)
     nrows, ncols = w.shape
     n_blocks = (ncols + block_size - 1) // block_size
@@ -406,6 +414,7 @@ def quantize_tq1_from_u8_packed(tensor_uint8, gamma=1.0, out_dim=None, block_siz
 
     Returns (data_bytes, packed_per_row, n_blocks, row_dim).
     """
+    _validate_block_size(block_size)
     B, C = tensor_uint8.shape
     out = out_dim or (B * 4)
 
