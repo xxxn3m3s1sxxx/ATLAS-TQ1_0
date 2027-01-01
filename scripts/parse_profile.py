@@ -152,11 +152,18 @@ def print_raii_table(data: dict, file=sys.stdout):
 # ─── Main ──────────────────────────────────────────────────────────────
 
 def main():
-    if len(sys.argv) < 2 or sys.argv[1] in ("-h", "--help"):
+    argv = sys.argv[1:]
+    if not argv or "-h" in argv or "--help" in argv:
         print(__doc__)
         sys.exit(1)
 
-    path = Path(sys.argv[1])
+    csv_mode = "--csv" in argv
+    positional = [a for a in argv if a != "--csv"]
+    if not positional:
+        print(__doc__)
+        sys.exit(1)
+
+    path = Path(positional[0])
     if not path.exists():
         print(f"File not found: {path}", file=sys.stderr)
         sys.exit(1)
@@ -165,7 +172,7 @@ def main():
     ffn_blocks = parse_ffn_blocks(text)
     raii_data = parse_raii(text)
 
-    if "--csv" in sys.argv:
+    if csv_mode:
         print_ffn_csv(ffn_blocks)
         return
 
