@@ -227,6 +227,7 @@ def detect_arch(config, available_tensors=()):
     Returns an arch entry dict. Falls back to heuristics if model_type
     is unknown.
     """
+    available_tensors = tuple(available_tensors)
     mt = config.get("model_type", "")
 
     # Falcon3 models from TII ship with model_type="llama" but have
