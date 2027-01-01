@@ -39,6 +39,12 @@ Measured on Intel Core i7-7700T (Kaby Lake, DDR4-2400, ~20 GB/s).
 **Detail**: All 29 HF-validated models are available on the [ATLAS Hub](https://huggingface.co/xxxn3m3s1sxxx)
 (Falcon3, Bonsai, BitNet, TriLM, CANN, Llama3-1.58).
 
+## Python packer package & tests
+
+`python -m pip install .` installs the `atlas-pack` console script (entry point `pack_to_atlas:main`) and the top-level modules `pack_to_atlas` and `atlas_packer_mappings`. Runtime dependencies declared in `pyproject.toml` are `numpy` and `safetensors`; `torch` and `tokenizers` are imported only locally for specific conversion/tokenizer paths.
+
+The native engine (`atlas.dll` on Windows, `libatlas.so` on Linux) must be built before running C++ inference tests (see `AGENTS.md` / `compile.bat` / the Linux `clang++` command). Without a built native library, `python -m pytest` runs the pure-Python tests and skips DLL-dependent test modules cleanly (reported as `skipped`) instead of crashing during collection. The manual repro script `tests/crash_test.py` is not collected by pytest and is run manually with `python tests/crash_test.py`.
+
 ## Status
 
 Active development. MLA (Multi-head Latent Attention) and MoE (Mixture-of-Experts)

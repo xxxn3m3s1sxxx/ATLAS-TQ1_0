@@ -12,7 +12,6 @@ Supports: Falcon3, Qwen3/Bonsai, BitNet b1.58, TriLM, Llama, Mistral, Gemma, Phi
 """
 import argparse, json, os, struct, sys
 import numpy as np
-import torch
 from safetensors import safe_open
 
 from atlas_packer_mappings import detect_arch
@@ -128,10 +127,12 @@ class SafetensorsReader:
         if tname in self._in_memory:
             t = self._in_memory[tname]
             if hasattr(t, "cpu"):
+                import torch
                 return t.cpu().to(torch.float32).numpy()
             return t
         if self._torch_state is not None:
             t = self._torch_state[tname]
+            import torch
             arr = t.cpu().to(torch.float32).numpy()
             arr = _clean_embed_rows(arr, tname)
             arr = np.clip(arr, -65504.0, 65504.0)
@@ -986,6 +987,7 @@ def pack_to_atlas(model_dir, output_path, ttype=5, block_size=128, use_v6=True,
                     tensor_fp32 = reader.get_bf16_manual(name)
                 except (TypeError, KeyError):
                     tensor_pt = reader.get_tensor_pt(name)
+                    import torch
                     tensor_fp32 = tensor_pt.cpu().to(torch.float32).numpy()
                 if arch["requires_pre_shuffle"]:
                     tensor_fp32 = pre_shuffle_rows(tensor_fp32)
@@ -1066,6 +1068,7 @@ def pack_to_atlas(model_dir, output_path, ttype=5, block_size=128, use_v6=True,
                 except (TypeError, KeyError):
                     # Fallback: safe_open with torch
                     tensor_pt = reader.get_tensor_pt(name)
+                    import torch
                     tensor_fp32 = tensor_pt.cpu().to(torch.float32).numpy()
 
                 # Pre-shuffle rows if needed

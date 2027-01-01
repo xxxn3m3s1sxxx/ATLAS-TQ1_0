@@ -24,14 +24,20 @@ $LLVM_PREFIX/bin/clang++ -fopenmp -O2 -march=armv8.2-a+dotprod -ffast-math -std=
 ## Tests
 
 ```bash
-pytest tests/test_mock_model.py          # Schnelle CI-Smokes (kein Modell nötig)
+pytest tests/test_mock_model.py          # Schnelle CI-Smokes (kein Modell n�tig)
 pytest tests/test_fixtures.py            # Golden-Regression mit echten Modellen
 pytest tests/test_fixtures.py -k "golden" # Nur Golden-Regenerierung
 pytest tests/test_e2e_pipeline.py -v     # Prompt-Caching + Streaming
 pytest tests/test_omp_stress.py -v       # OMP-Thread-Stress
 ```
 
-Fixture-Tests brauchen eine `atlas.dll` im Repo-Root. Mock-Tests generieren synthetische `.atlas`-Modelle (200-300 KB) automatisch in `mock/`. `KMP_DUPLICATE_LIB_OK=TRUE` auf Windows setzen für MKL-Kompatibilität.
+DLL-abh�ngige Tests (z. B. `pytest tests/test_mock_model.py`, `tests/test_fixtures.py` usw.) setzen eine zuvor gebaute native Bibliothek voraus (`compile.bat` auf Windows bzw. `clang++ ... -o libatlas.so` unter Linux, siehe Schnellstart oben). Ohne gebaute native Bibliothek laufen die reinen Python-Tests ohne DLL so:
+
+```bash
+python -m pytest tests/test_packer_unit.py tests/test_triangular_tiling.py tests/test_minicpm_detection.py
+```
+
+Fixture-Tests brauchen eine `atlas.dll` im Repo-Root. Mock-Tests generieren synthetische `.atlas`-Modelle (200-300 KB) automatisch in `mock/`. `KMP_DUPLICATE_LIB_OK=TRUE` auf Windows setzen f�r MKL-Kompatibilit�t.
 
 ## File Layout
 
